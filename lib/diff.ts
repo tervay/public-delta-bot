@@ -11,7 +11,11 @@ export type Entry = {
 
 export type Feed = { lastRun: string; entries: Entry[] }
 
-const byTeamNumber = (a: string, b: string) => Number(a.slice(3)) - Number(b.slice(3))
+const groupRank = (g: string) => (g === 'Regionals' ? 1 : g === 'Championship' ? 2 : 0)
+
+export const byGroup = (a: string, b: string) => groupRank(a) - groupRank(b) || a.localeCompare(b)
+
+const byTeamNumber =(a: string, b: string) => Number(a.slice(3)) - Number(b.slice(3))
 
 const minus = (a: string[], b: string[]) => {
   const exclude = new Set(b)

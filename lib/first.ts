@@ -13,12 +13,19 @@ async function search<T>(index: string, body: object): Promise<T[]> {
   return ((await res.json()) as { results: T[] }).results
 }
 
+const fetchEvents = (year: number) =>
+  search<FirstEvent>('events_*', {
+    _source: ['id', 'event_code'],
+    query: { query_string: { query: `(event_type:FRC) AND (event_season:${year})` } },
+  })
+
+export async function fetchEventIds(year: number) {
+  return new Map((await fetchEvents(year)).map((e) => [e.event_code.toLowerCase(), e.id]))
+}
+
 export async function fetchTeamsByEvent(year: number) {
   const [events, teams] = await Promise.all([
-    search<FirstEvent>('events_*', {
-      _source: ['id', 'event_code'],
-      query: { query_string: { query: `(event_type:FRC) AND (event_season:${year})` } },
-    }),
+    fetchEvents(year),
     search<FirstTeam>('teams_*', {
       _source: ['team_number_yearly', 'events.fk_events'],
       query: { bool: { must: [{ match: { ff_team_type: 'FRC' } }, { match: { profile_year: String(year) } }] } },

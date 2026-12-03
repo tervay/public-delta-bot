@@ -1,4 +1,4 @@
-import type { Entry, Feed, State } from '../lib/diff.js'
+import { byGroup, type Entry, type Feed, type State } from '../lib/diff.js'
 import { readJson } from '../lib/store.js'
 
 const escape = (s: string) =>
@@ -52,10 +52,6 @@ const event = (r: Row) => `
     <div class="teams">${r.body}</div>
     <div class="math">${r.math ?? ''}</div>
   </li>`
-
-const groupRank = (g: string) => (g === 'Regionals' ? 1 : g === 'Championship' ? 2 : 0)
-
-const byGroup = (a: string, b: string) => groupRank(a) - groupRank(b) || a.localeCompare(b)
 
 const renderGroups = (rows: Row[]) =>
   [...Map.groupBy(rows, (r) => r.group)]

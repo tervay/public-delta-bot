@@ -1,5 +1,6 @@
-import { invalidateByTag } from '@vercel/functions'
+import { invalidateByTag, waitUntil } from '@vercel/functions'
 import { diff, type Feed, type State } from '../lib/diff.js'
+import { post } from '../lib/discord.js'
 import { readJson, writeJson } from '../lib/store.js'
 import { fetchState } from '../lib/tba.js'
 
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
   await writeJson('state.json', next)
   await writeJson('feed.json', updated)
   await invalidateByTag('feed')
+  if (prev && entry) waitUntil(post(entry, next.events, YEAR).catch(console.error))
 
   return Response.json({
     baseline: !prev,
