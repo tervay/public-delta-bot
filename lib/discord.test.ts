@@ -9,14 +9,19 @@ const entry = (e: Partial<Entry>): Entry => ({ at, eventsAdded: [], eventsRemove
 const range = (n: number) => Array.from({ length: n }, (_, i) => `frc${i + 1000}`)
 
 describe('messages', () => {
-  it('formats a changed event with week, counts and team lines', () => {
+  it('formats a changed event as a nested list', () => {
     const events: State['events'] = { '2027txhou': { name: 'Houston', group: 'FIT', week: 1, teams: range(40) } }
     const ids = new Map([['txhou', '80118']])
     const [m] = messages(entry({ changed: [{ key: '2027txhou', name: 'Houston', group: 'FIT', added: ['frc8', 'frc254'], removed: ['frc971'] }] }), events, ids)
-    expect(m.content).toBe('**FRC signup changes · Wed, Dec 2**\n1 event · +2 / −1 teams')
-    expect(m.embeds[0].title).toBe('FIT')
-    expect(m.embeds[0].description).toBe(
-      '**[Houston](https://www.firstinspires.org/event-detail?eventId=80118)** · Wk2 · 39 → 40\n🟢 8 · 254\n🔴 971',
+    expect(m).toBe(
+      [
+        '**FRC signup changes · Wed, Dec 2**',
+        '1 event · +2 / −1 teams',
+        '- **FIT**',
+        '  - **[Houston](https://www.firstinspires.org/event-detail?eventId=80118)** · Wk2 · 39 → 40',
+        '    - 🟢 8, 254',
+        '    - 🔴 971',
+      ].join('\n'),
     )
   })
 
@@ -30,9 +35,12 @@ describe('messages', () => {
       events,
       new Map(),
     )
-    expect(m.embeds[0].description).toBe(
-      '**[New](https://frc-events.firstinspires.org/2027/NEW)** · 🆕 2 teams\n🟢 1 · 2\n\n~~**Old\\_Event**~~ · event removed',
-    )
+    expect(m.split('\n').slice(2)).toEqual([
+      '- **NE**',
+      '  - **[New](https://frc-events.firstinspires.org/2027/NEW)** · 🆕 2 teams',
+      '    - 🟢 1, 2',
+      '  - ~~**Old\\_Event**~~ · event removed',
+    ])
   })
 
   it('orders districts alphabetically before Regionals and Championship, events by week then name', () => {
@@ -45,23 +53,16 @@ describe('messages', () => {
     }
     const changed = Object.entries(events).map(([key, x]) => ({ key, name: x.name, group: x.group, added: ['frc1'], removed: [] }))
     const [m] = messages(entry({ changed: changed.reverse() }), events, new Map())
-    expect(m.embeds.map((e) => e.title)).toEqual(['FIM', 'NE', 'Regionals', 'Championship'])
-    expect(m.embeds[1].description.indexOf('[B]')).toBeLessThan(m.embeds[1].description.indexOf('[A]'))
+    expect(m.split('\n').filter((l) => l.startsWith('- '))).toEqual(['- **FIM**', '- **NE**', '- **Regionals**', '- **Championship**'])
+    expect(m.indexOf('[B]')).toBeLessThan(m.indexOf('[A]'))
   })
 
-  it('splits within Discord limits', () => {
-    const groups = Array.from({ length: 14 }, (_, i) => `G${i}`)
-    const eventsAdded = groups.flatMap((group) =>
-      Array.from({ length: 12 }, (_, i) => ({ key: `2027${group}${i}`, name: `${group} Event ${i}`, group, teams: range(60) })),
-    )
+  it('splits within the Discord content limit, repeating the district on continuation', () => {
+    const eventsAdded = Array.from({ length: 12 }, (_, i) => ({ key: `2027e${i}`, name: `Event ${i}`, group: 'NE', teams: range(60) }))
     const ms = messages(entry({ eventsAdded }), {}, new Map())
-    const embeds = ms.flatMap((m) => m.embeds)
     expect(ms.length).toBeGreaterThan(1)
-    expect(ms.slice(1).every((m) => m.content === undefined)).toBe(true)
-    expect(embeds.some((e) => e.title.endsWith('(cont.)'))).toBe(true)
-    expect(embeds.every((e) => e.description.length <= 4096)).toBe(true)
-    expect(ms.every((m) => m.embeds.length <= 10)).toBe(true)
-    expect(ms.every((m) => m.embeds.reduce((n, e) => n + e.title.length + e.description.length, 0) <= 6000)).toBe(true)
-    expect(embeds.flatMap((e) => e.description.split('\n\n')).length).toBe(eventsAdded.length)
+    expect(ms.every((m) => m.length <= 2000)).toBe(true)
+    expect(ms.slice(1).every((m) => m.startsWith('- **NE**\n'))).toBe(true)
+    expect(ms.join('\n').match(/^ {2}- /gm)).toHaveLength(eventsAdded.length)
   })
 })
