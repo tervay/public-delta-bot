@@ -130,6 +130,7 @@ const render = (feed: Feed | null, state: State | null) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 FRC Signup Deltas</title>
 <meta name="description" content="Daily changes to team lists for official 2027 FRC events, from FIRST's FRC Events.">
+<script type="module" src="/analytics.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700&display=swap">

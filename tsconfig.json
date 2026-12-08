@@ -14,5 +14,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["api", "lib", "vercel.ts"]
+  "include": ["api", "lib", "client", "vercel.ts"]
 }
