@@ -11,7 +11,7 @@
     "lint": "oxlint"
   },
   "dependencies": {
-    "@tervay/analytics": "github:tervay/analytics#0ddb41af70dde6bab14327457865d1c276712a37&path:/packages/client",
+    "@tervay/analytics": "github:tervay/analytics#b205508620205fde410703f569a9c102f34bbdea&path:/packages/client",
     "@vercel/blob": "^2.8.0",
     "@vercel/functions": "^3.9.11"
   },
